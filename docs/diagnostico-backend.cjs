@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 require('reflect-metadata');
-const load = (file) => require(path.join(__dirname, '../dist/src', file));
+const load = (file) => require(path.join(__dirname, '../dist', file));
 const fakeDb = (row) => ({ query: async () => ({ rows: row ? [row] : [] }) });
 
 async function main() {
