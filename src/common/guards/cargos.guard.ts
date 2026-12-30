@@ -7,15 +7,17 @@ export class CargosGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const cargosNecessarios = this.reflector.getAllAndOverride<string[]>(CHAVE_CARGOS, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const cargosNecessarios = this.reflector.getAllAndOverride<string[]>(
+      CHAVE_CARGOS,
+      [context.getHandler(), context.getClass()],
+    );
     if (!cargosNecessarios) {
       return true;
     }
-    const { user } = context.switchToHttp().getRequest();
-    
-    return cargosNecessarios.some((cargo) => user?.role?.includes(cargo));
+    const { user } = context
+      .switchToHttp()
+      .getRequest<{ user?: { role: string } }>();
+
+    return !!user && cargosNecessarios.includes(user.role);
   }
 }

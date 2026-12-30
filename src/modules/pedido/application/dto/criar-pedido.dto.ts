@@ -1,11 +1,12 @@
-import { IsNotEmpty, IsUUID } from 'class-validator';
+import { IsIdRecurso } from '../../../../common/decorators/id-recurso.decorator';
+import { IsNotEmpty } from 'class-validator';
 
 export class CriarPedidoDto {
-  @IsUUID()
+  @IsIdRecurso()
   @IsNotEmpty()
   mesaId: string;
 
-  @IsUUID()
+  @IsIdRecurso()
   @IsNotEmpty()
   garcomId: string;
 }

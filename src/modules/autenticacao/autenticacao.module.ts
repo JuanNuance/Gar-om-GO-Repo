@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AdministradorModule } from '../administrador/administrador.module';
 import { AutenticacaoController } from './presentation/autenticacao.controller';
 import { LoginUseCase } from './application/login.use-case';
+import { CadastroUseCase } from './application/cadastro.use-case';
 import { ITokenService } from './domain/token-servico.interface';
 import { NestJwtService } from './infrastructure/nest-jwt.service';
 import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
@@ -19,7 +20,7 @@ import { BcryptHashService } from '../../common/infrastructure/security/bcrypt-h
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET') || 'default_secret',
+        secret: configService.getOrThrow<string>('JWT_SECRET'),
         signOptions: { expiresIn: '1d' },
       }),
     }),
@@ -27,6 +28,7 @@ import { BcryptHashService } from '../../common/infrastructure/security/bcrypt-h
   controllers: [AutenticacaoController],
   providers: [
     LoginUseCase,
+    CadastroUseCase,
     JwtStrategy,
     {
       provide: ITokenService,

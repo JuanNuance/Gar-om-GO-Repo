@@ -1,66 +1,82 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../../common/infrastructure/database/database.service';
-import { IMesaRepository } from '../../domain/mesa.repository.interface';
-import { Mesa, StatusMesa } from '../../domain/mesa.entity';
+import { gravarCadastro } from '../../../../common/infrastructure/database/gravar-cadastro';
+import type {
+  AlteracoesMesa,
+  IMesaRepository,
+} from '../../domain/mesa.repository.interface';
+import { Mesa } from '../../domain/mesa.entity';
+
+type LinhaMesa = Omit<Mesa, 'restauranteId'> & { restaurante_id: string };
+
+function mapear(row: LinhaMesa): Mesa {
+  return new Mesa(
+    row.id,
+    row.numero,
+    row.capacidade,
+    row.status,
+    row.restaurante_id,
+  );
+}
 
 @Injectable()
 export class PgMesaRepository implements IMesaRepository {
-  constructor(private readonly databaseService: DatabaseService) {}
-
-  private mapToDomain(row: any): Mesa {
-    return new Mesa(
-      row.id,
-      row.numero,
-      row.capacidade,
-      row.status as StatusMesa,
-      row.restauranteid || row.restauranteId,
-    );
-  }
+  constructor(private readonly banco: DatabaseService) {}
 
   async criar(mesa: Mesa): Promise<Mesa> {
-    const result = await this.databaseService.query<Mesa>(
-      `INSERT INTO mesa (id, numero, capacidade, status, restaurante_id) VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-      [mesa.id, mesa.numero, mesa.capacidade, mesa.status, mesa.restauranteId],
+    const row = await gravarCadastro(
+      this.banco.query<LinhaMesa>(
+        `INSERT INTO mesa (id, numero, capacidade, status, restaurante_id)
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+        [
+          mesa.id,
+          mesa.numero,
+          mesa.capacidade,
+          mesa.status,
+          mesa.restauranteId,
+        ],
+      ),
     );
-
-    return this.mapToDomain(result.rows[0]);
+    return mapear(row);
   }
 
-  async listarTodas(): Promise<Mesa[]> {
-    const result = await this.databaseService.query<Mesa>(
-      `SELECT * FROM mesa ORDER BY numero ASC`,
+  async listarPorRestaurante(restauranteId: string): Promise<Mesa[]> {
+    const { rows } = await this.banco.query<LinhaMesa>(
+      'SELECT * FROM mesa WHERE restaurante_id = $1 ORDER BY numero ASC',
+      [restauranteId],
     );
-    return result.rows.map((row) => this.mapToDomain(row));
+    return rows.map(mapear);
   }
 
-  async buscarPorId(id: string): Promise<Mesa | null> {
-    const result = await this.databaseService.query<Mesa>(
-      `SELECT * FROM mesa WHERE id = $1`,
-      [id],
+  async buscarPorId(id: string, restauranteId: string): Promise<Mesa | null> {
+    const { rows } = await this.banco.query<LinhaMesa>(
+      'SELECT * FROM mesa WHERE id = $1 AND restaurante_id = $2',
+      [id, restauranteId],
     );
-    return result.rows[0] ? this.mapToDomain(result.rows[0]) : null;
+    return rows[0] ? mapear(rows[0]) : null;
   }
 
-  async alterarStatus(id: string, status: string): Promise<Mesa> {
-    const result = await this.databaseService.query<Mesa>(
-      `UPDATE mesa SET status = $1 WHERE id = $2 RETURNING *`,
-      [status, id],
+  async atualizar(
+    id: string,
+    restauranteId: string,
+    dados: AlteracoesMesa,
+  ): Promise<Mesa> {
+    const row = await gravarCadastro(
+      this.banco.query<LinhaMesa>(
+        `UPDATE mesa SET numero = COALESCE($3, numero), capacidade = COALESCE($4, capacidade),
+         status = COALESCE($5, status) WHERE id = $1 AND restaurante_id = $2 RETURNING *`,
+        [id, restauranteId, dados.numero, dados.capacidade, dados.status],
+      ),
     );
-    return this.mapToDomain(result.rows[0]);
-  }
-  async atualizar(id: string, dados: Partial<Mesa>): Promise<Mesa> {
-    const result = await this.databaseService.query(
-      `UPDATE mesa SET numero = COALESCE($1, numero), capacidade = COALESCE($2, capacidade), status = COALESCE($3, status), restaurante_id = COALESCE($4, restaurante_id) WHERE id = $5 RETURNING *`,
-      [dados.numero, dados.capacidade, dados.status, dados.restauranteId, id],
-    );
-    return this.mapToDomain(result.rows[0]);
+    return mapear(row);
   }
 
-  async deletar(id: string): Promise<void> {
-    await this.databaseService.query(
-      `DELETE FROM mesa WHERE id = $1`,
-      [id],
+  async deletar(id: string, restauranteId: string): Promise<void> {
+    await gravarCadastro(
+      this.banco.query(
+        'DELETE FROM mesa WHERE id = $1 AND restaurante_id = $2 RETURNING id',
+        [id, restauranteId],
+      ),
     );
   }
 }
-

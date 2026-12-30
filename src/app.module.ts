@@ -14,7 +14,7 @@ import { CozinhaModule } from './modules/cozinha/cozinha.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true, 
+      isGlobal: true,
     }),
     AdministradorModule,
     RestauranteModule,

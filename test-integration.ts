@@ -1,3 +1,4 @@
+import { EnviarPedidoUseCase } from './src/modules/cozinha/application/enviar-pedido.use-case';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './src/app.module';
 import { DatabaseService } from './src/common/infrastructure/database/database.service';
@@ -61,11 +62,13 @@ async function bootstrap() {
 
     console.log('7. Testando criação de Pedido...');
     const pedidoId = 'pedido-123';
-    const pedido = new Pedido(pedidoId, StatusPedido.PENDENTE, 0, mesaId, garcomId, new Date());
-    await pedidoRepo.criar(pedido);
+    const pedido = new Pedido(pedidoId, StatusPedido.RASCUNHO, 0, mesaId, garcomId, new Date());
+    const salao = { usuarioId: garcomId, restauranteId, role: 'GARCOM' };
+    await pedidoRepo.criar(pedido, salao);
 
     console.log('8. Testando adição de Item ao Pedido...');
-    await pedidoRepo.adicionarItem(pedidoId, itemId, 2, 25.50);
+    await pedidoRepo.adicionarItem(pedidoId, itemId, 2, salao);
+    await app.get(EnviarPedidoUseCase).executar(pedidoId, salao);
 
     console.log('9. Validando cruzamento de dados: Visualizar Pedidos (Cozinha)...');
     const pedidosCozinha = await visualizarCozinha.executar(restauranteId);
@@ -75,7 +78,11 @@ async function bootstrap() {
     console.log(`- Pedido encontrado na cozinha: ${pedidosCozinha[0].id} (Mesa ${pedidosCozinha[0].numero_mesa}) com valor total ${pedidosCozinha[0].valor_total}`);
 
     console.log('10. Validando cruzamento de dados: Alterar Status Pedido (Cozinha)...');
-    const pedidoAtualizado = await alterarStatusCozinha.executar(pedidoId, StatusPedido.PREPARANDO, 15, 30);
+    const pedidoAtualizado = await alterarStatusCozinha.executar(
+      pedidoId,
+      { status: StatusPedido.PREPARANDO, tempoPreparo: 15, tempoEspera: 30 },
+      { usuarioId: 'cozinha-123', restauranteId, role: 'COZINHEIRO' },
+    );
     if (pedidoAtualizado.status !== StatusPedido.PREPARANDO) {
       throw new Error(`Status do pedido não atualizado. Atual: ${pedidoAtualizado.status}`);
     }

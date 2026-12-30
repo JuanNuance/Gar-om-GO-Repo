@@ -1,11 +1,12 @@
-import { IsInt, IsNotEmpty, IsUUID, Min } from 'class-validator';
+import { IsIdRecurso } from '../../../../common/decorators/id-recurso.decorator';
+import { IsInt, IsNotEmpty, Min } from 'class-validator';
 
 export class AdicionarItemPedidoDto {
-  @IsUUID()
+  @IsIdRecurso()
   @IsNotEmpty()
   pedidoId: string;
 
-  @IsUUID()
+  @IsIdRecurso()
   @IsNotEmpty()
   itemId: string;
 

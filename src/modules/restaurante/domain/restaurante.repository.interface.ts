@@ -1,9 +1,15 @@
 import { Restaurante } from './restaurante.entity';
 
+export type AlteracoesRestaurante = Partial<Omit<Restaurante, 'id'>>;
+
 export interface IRestauranteRepository {
   criar(restaurante: Restaurante): Promise<Restaurante>;
-  listarTodos(): Promise<Restaurante[]>;
-  atualizar(id: string, dados: Partial<Restaurante>): Promise<Restaurante>;
-  deletar(id: string): Promise<void>;
+  listarPorRestaurante(restauranteId: string): Promise<Restaurante[]>;
+  atualizar(
+    restauranteId: string,
+    dados: AlteracoesRestaurante,
+  ): Promise<Restaurante>;
+  deletar(restauranteId: string): Promise<void>;
 }
+
 export const RESTAURANTE_REPOSITORY = Symbol('RESTAURANTE_REPOSITORY');

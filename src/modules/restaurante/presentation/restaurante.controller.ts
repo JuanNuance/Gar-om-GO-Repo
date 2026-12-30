@@ -1,33 +1,53 @@
-import { Body, Controller, Param, Delete, Put, Get, Post, Inject } from '@nestjs/common';
-import { CriarRestauranteUseCase } from '../application/criar-restaurante.use-case';
-import { CriarRestauranteDto } from '../application/dto/criar-restaurante.dto';
+import {
+  Body,
+  Controller,
+  Delete,
+  Put,
+  Get,
+  Param,
+  UseGuards,
+  Inject,
+} from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { Cargos } from '../../../common/decorators/cargos.decorator';
+import {
+  RestauranteAtual,
+  exigirMesmoRestaurante,
+} from '../../../common/decorators/restaurante-atual.decorator';
+import { CargosGuard } from '../../../common/guards/cargos.guard';
+import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
+import { AtualizarRestauranteDto } from '../application/dto/atualizar-restaurante.dto';
 import type { IRestauranteRepository } from '../domain/restaurante.repository.interface';
 import { RESTAURANTE_REPOSITORY } from '../domain/restaurante.repository.interface';
 
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, CargosGuard)
+@Cargos('ADMIN')
 @Controller('restaurantes')
 export class RestauranteController {
   constructor(
-    private readonly criarRestauranteUseCase: CriarRestauranteUseCase,
-    @Inject(RESTAURANTE_REPOSITORY) private readonly restauranteRepository: IRestauranteRepository,
+    @Inject(RESTAURANTE_REPOSITORY)
+    private readonly restauranteRepository: IRestauranteRepository,
   ) {}
 
-  @Post()
-  criar(@Body() dto: CriarRestauranteDto) {
-    return this.criarRestauranteUseCase.executar(dto);
+  @Get()
+  listar(@RestauranteAtual() restauranteId: string) {
+    return this.restauranteRepository.listarPorRestaurante(restauranteId);
   }
 
-  @Get()
-  listar() {
-    return this.restauranteRepository.listarTodos();
-  }
   @Put(':id')
-  atualizar(@Param('id') id: string, @Body() dados: any) {
-    return this.restauranteRepository.atualizar(id, dados);
+  atualizar(
+    @Param('id') id: string,
+    @Body() dados: AtualizarRestauranteDto,
+    @RestauranteAtual() restauranteId: string,
+  ) {
+    exigirMesmoRestaurante(restauranteId, id);
+    return this.restauranteRepository.atualizar(restauranteId, dados);
   }
 
   @Delete(':id')
-  deletar(@Param('id') id: string) {
-    return this.restauranteRepository.deletar(id);
+  deletar(@Param('id') id: string, @RestauranteAtual() restauranteId: string) {
+    exigirMesmoRestaurante(restauranteId, id);
+    return this.restauranteRepository.deletar(restauranteId);
   }
 }
-

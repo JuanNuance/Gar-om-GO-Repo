@@ -1,9 +1,14 @@
-import { Pedido, StatusPedido } from './pedido.entity';
+import type { OperadorPedido } from './autorizacao-pedido';
+import { Pedido } from './pedido.entity';
 
 export interface IPedidoRepository {
-  criar(pedido: Pedido): Promise<Pedido>;
-  adicionarItem(pedidoId: string, itemId: string, quantidade: number, precoUnitario: number): Promise<void>;
-  alterarStatus(id: string, status: StatusPedido): Promise<Pedido>;
+  criar(pedido: Pedido, operador: OperadorPedido): Promise<Pedido>;
+  adicionarItem(
+    pedidoId: string,
+    itemId: string,
+    quantidade: number,
+    operador: OperadorPedido,
+  ): Promise<void>;
   listarPorRestaurante(restauranteId: string): Promise<Pedido[]>;
 }
 

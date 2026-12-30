@@ -1,4 +1,5 @@
 export enum StatusPedido {
+  RASCUNHO = 'RASCUNHO',
   PENDENTE = 'PENDENTE',
   PREPARANDO = 'PREPARANDO',
   ENTREGUE = 'ENTREGUE',
