@@ -1,3 +1,4 @@
+import { validarAmbiente } from './config/ambiente';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
@@ -15,6 +16,7 @@ import { CozinhaModule } from './modules/cozinha/cozinha.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validarAmbiente,
     }),
     AdministradorModule,
     RestauranteModule,

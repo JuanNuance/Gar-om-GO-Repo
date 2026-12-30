@@ -24,7 +24,7 @@ Arquivos: `main.ts`, `app.module.ts`, `app.controller.ts`, `app.service.ts`; con
 ## Especificações a implementar
 
 - [x] **APP-01/P1 — artefato executável:** excluir scripts avulsos do build de produção e alinhar `rootDir`/`outDir`/`start:prod`. Aceite: checkout limpo → npm ci → build → start:prod inicia com configuração de teste válida; nenhum script de limpeza de banco entra no artefato.
-- [ ] **APP-02/P1 — ambiente:** validar `DIRECT_URL`, `JWT_SECRET`, `PORT` e origens antes de iniciar; remover ambiguidade de `DATABASE_URL`. Aceite: configuração ausente/inválida falha com mensagem identificando a variável, sem imprimir credenciais; porta configurada é respeitada.
+- [x] **APP-02/P1 — ambiente:** validar `DIRECT_URL`, `JWT_SECRET`, `PORT` e origens antes de iniciar; remover ambiguidade de `DATABASE_URL`. Aceite: configuração ausente/inválida falha com mensagem identificando a variável, sem imprimir credenciais; porta configurada é respeitada.
 - [ ] **APP-03/P2 — bootstrap reutilizável:** extrair configuração de pipes/CORS para função usada pelo app e testes HTTP. Aceite: E2E aplica as mesmas regras de validação da aplicação real.
 - [ ] **APP-04/P2 — operação:** habilitar shutdown hooks, fechamento dos pools e readiness do banco com timeout; separar liveness de readiness. Aceite: indisponibilidade do banco afeta readiness e encerramento não deixa conexões abertas.
 - [ ] **APP-05/P2 — contrato:** registrar bearer auth, DTOs de entrada/saída, códigos 400/401/403/404/409 e exemplos no Swagger; atualizar metadados do projeto. Aceite: chamadas protegidas podem ser autenticadas pelo Swagger.
@@ -35,3 +35,5 @@ Arquivos: `main.ts`, `app.module.ts`, `app.controller.ts`, `app.service.ts`; con
 Smoke test do artefato; configuração inválida; porta alternativa; DTO inválido em HTTP; fechamento gracioso. O E2E atual falha sem `DIRECT_URL`, e seu teardown chama `app.close()` mesmo quando a criação falha. Tratar esse caso e fornecer banco descartável ou substituir o provider quando o teste não exigir persistência.
 
 O build de produção compila src em dist. Use npm run build e npm run start:prod (dist/main.js).
+
+A inicialização valida DIRECT_URL, JWT_SECRET, PORT e CORS_ORIGINS antes de abrir a porta. Consulte o exemplo de ambiente e o README para configurar os valores.
