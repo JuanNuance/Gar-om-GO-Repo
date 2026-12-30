@@ -1,4 +1,10 @@
-import { IsString, IsEmail, MinLength, IsNotEmpty, Matches } from 'class-validator';
+import {
+  IsString,
+  IsEmail,
+  MinLength,
+  IsNotEmpty,
+  Matches,
+} from 'class-validator';
 
 export class CriarRestauranteComAdministradorDto {
   @IsString()

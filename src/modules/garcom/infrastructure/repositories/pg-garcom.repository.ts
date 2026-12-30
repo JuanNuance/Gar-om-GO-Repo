@@ -1,53 +1,75 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../../common/infrastructure/database/database.service';
-import { IGarcomRepository } from '../../domain/garcom.repository.interface';
+import { gravarCadastro } from '../../../../common/infrastructure/database/gravar-cadastro';
+import type {
+  AlteracoesGarcom,
+  IGarcomRepository,
+} from '../../domain/garcom.repository.interface';
 import { Garcom } from '../../domain/garcom.entity';
+
+type LinhaGarcom = Omit<Garcom, 'restauranteId'> & { restaurante_id: string };
+
+function mapear(row: LinhaGarcom): Garcom {
+  return new Garcom(row.id, row.nome, row.email, row.restaurante_id, row.role);
+}
 
 @Injectable()
 export class PgGarcomRepository implements IGarcomRepository {
-  constructor(private readonly databaseService: DatabaseService) {}
-
-  private mapToDomain(row: any): Garcom {
-    return new Garcom(
-      row.id,
-      row.nome,
-      row.email,
-      row.restauranteid || row.restauranteId,
-      row.role,
-    );
-  }
+  constructor(private readonly banco: DatabaseService) {}
 
   async criar(garcom: Garcom): Promise<Garcom> {
-    const result = await this.databaseService.query(
-      `INSERT INTO garcom (id, nome, email, restaurante_id, role)
-       VALUES ($1, $2, $3, $4, $5)
+    const row = await gravarCadastro(
+      this.banco.query<LinhaGarcom>(
+        `INSERT INTO garcom (id, nome, email, restaurante_id, role)
+       VALUES ($1, $2, $3, $4, 'GARCOM')
        RETURNING *`,
-      [garcom.id, garcom.nome, garcom.email, garcom.restauranteId, garcom.role],
+        [garcom.id, garcom.nome, garcom.email, garcom.restauranteId],
+      ),
     );
-
-    return this.mapToDomain(result.rows[0]);
+    return mapear(row);
   }
 
   async listarPorRestaurante(restauranteId: string): Promise<Garcom[]> {
-    const result = await this.databaseService.query(
-      `SELECT * FROM garcom WHERE restaurante_id = $1 ORDER BY nome ASC`,
+    const { rows } = await this.banco.query<LinhaGarcom>(
+      'SELECT * FROM garcom WHERE restaurante_id = $1 ORDER BY nome ASC',
       [restauranteId],
     );
-    return result.rows.map((row) => this.mapToDomain(row));
-  }
-  async atualizar(id: string, dados: Partial<Garcom>): Promise<Garcom> {
-    const result = await this.databaseService.query(
-      `UPDATE garcom SET nome = COALESCE($1, nome), email = COALESCE($2, email), restaurante_id = COALESCE($3, restaurante_id), role = COALESCE($4, role) WHERE id = $5 RETURNING *`,
-      [dados.nome, dados.email, dados.restauranteId, dados.role, id],
-    );
-    return this.mapToDomain(result.rows[0]);
+    return rows.map(mapear);
   }
 
-  async deletar(id: string): Promise<void> {
-    await this.databaseService.query(
-      `DELETE FROM garcom WHERE id = $1`,
-      [id],
+  async atualizar(
+    id: string,
+    restauranteId: string,
+    dados: AlteracoesGarcom,
+  ): Promise<Garcom> {
+    const row = await gravarCadastro(
+      this.banco.transaction(async (client) => {
+        const result = await client.query<LinhaGarcom>(
+          `UPDATE garcom SET nome = COALESCE($3, nome), email = COALESCE($4, email)
+         WHERE id = $1 AND restaurante_id = $2 RETURNING *`,
+          [id, restauranteId, dados.nome, dados.email],
+        );
+        // A credencial, quando provisionada, compartilha o ID do garçom.
+        const garcom = result.rows[0];
+        if (garcom) {
+          await client.query(
+            `UPDATE administrador SET nome = $3, email = $4
+           WHERE id = $1 AND restaurante_id = $2 AND role = 'GARCOM'`,
+            [id, restauranteId, garcom.nome, garcom.email],
+          );
+        }
+        return result;
+      }),
+    );
+    return mapear(row);
+  }
+
+  async deletar(id: string, restauranteId: string): Promise<void> {
+    await gravarCadastro(
+      this.banco.query(
+        'DELETE FROM garcom WHERE id = $1 AND restaurante_id = $2 RETURNING id',
+        [id, restauranteId],
+      ),
     );
   }
 }
-

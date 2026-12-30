@@ -1,4 +1,9 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { Pool, PoolClient, QueryResult } from 'pg';
 
 @Injectable()
@@ -9,7 +14,9 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   constructor() {
     const connectionString = process.env.DIRECT_URL;
     if (!connectionString) {
-      throw new Error('DIRECT_URL environment variable is required for DatabaseService');
+      throw new Error(
+        'DIRECT_URL environment variable is required for DatabaseService',
+      );
     }
 
     this.pool = new Pool({ connectionString });
@@ -44,6 +51,14 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         restaurante_id VARCHAR(255) NOT NULL REFERENCES restaurante(id),
         role VARCHAR(50) NOT NULL DEFAULT 'GARCOM'
       );
+
+      ALTER TABLE administrador ADD COLUMN IF NOT EXISTS garcom_id VARCHAR(255)
+        REFERENCES garcom(id) ON DELETE CASCADE
+        CHECK (garcom_id IS NULL OR (id = garcom_id AND role = 'GARCOM'));
+
+      CREATE UNIQUE INDEX IF NOT EXISTS administrador_email_normalizado
+        ON administrador (lower(btrim(email)));
+      CREATE UNIQUE INDEX IF NOT EXISTS restaurante_cnpj_unico ON restaurante (cnpj);
 
       CREATE TABLE IF NOT EXISTS mesa (
         id VARCHAR(255) PRIMARY KEY,
@@ -84,14 +99,19 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
 
     try {
       await this.pool.query(createTablesSQL);
-      this.logger.log('✅ Todas as tabelas foram criadas/verificadas com sucesso');
+      this.logger.log(
+        '✅ Todas as tabelas foram criadas/verificadas com sucesso',
+      );
     } catch (error) {
       this.logger.error('❌ Erro ao criar tabelas no banco de dados', error);
       throw error;
     }
   }
 
-  async query<T = any>(text: string, params: any[] = []): Promise<QueryResult<T>> {
+  async query<T = any>(
+    text: string,
+    params: any[] = [],
+  ): Promise<QueryResult<T>> {
     return this.pool.query<T>(text, params);
   }
 

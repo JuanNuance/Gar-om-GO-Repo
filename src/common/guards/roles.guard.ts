@@ -7,17 +7,19 @@ export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const requiredRoles = this.reflector.getAllAndOverride<string[]>(ROLES_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const requiredRoles = this.reflector.getAllAndOverride<string[]>(
+      ROLES_KEY,
+      [context.getHandler(), context.getClass()],
+    );
     if (!requiredRoles) {
       return true;
     }
-    const { user } = context.switchToHttp().getRequest();
-    
+    const { user } = context
+      .switchToHttp()
+      .getRequest<{ user?: { role: string } }>();
+
     // Lógica simplificada: assume que o objeto user foi anexado ao request pela AuthGuard
     // e que ele possui uma propriedade 'role'
-    return requiredRoles.some((role) => user?.role?.includes(role));
+    return !!user && requiredRoles.includes(user.role);
   }
 }

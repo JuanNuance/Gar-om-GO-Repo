@@ -3,26 +3,29 @@ import type { IPedidoRepository } from '../domain/pedido.repository.interface';
 import { PEDIDO_REPOSITORY } from '../domain/pedido.repository.interface';
 import { CriarPedidoDto } from './dto/criar-pedido.dto';
 import { Pedido, StatusPedido } from '../domain/pedido.entity';
+import type { OperadorPedido } from '../domain/autorizacao-pedido';
 import { gerarId } from '../../../common/utils/gerador-id.util';
-
-import { CozinhaGateway } from '../../cozinha/presentation/cozinha.gateway';
 
 @Injectable()
 export class CriarPedidoUseCase {
   constructor(
     @Inject(PEDIDO_REPOSITORY)
     private readonly pedidoRepository: IPedidoRepository,
-    private readonly cozinhaGateway: CozinhaGateway,
   ) {}
 
-  async executar(dados: CriarPedidoDto): Promise<Pedido> {
+  async executar(
+    dados: CriarPedidoDto,
+    operador: OperadorPedido,
+  ): Promise<Pedido> {
     const id = await gerarId();
-    const pedido = new Pedido(id, StatusPedido.PENDENTE, 0, dados.mesaId, dados.garcomId, new Date());
-    const pedidoCriado = await this.pedidoRepository.criar(pedido);
-    
-    // Emitir via WebSocket para a cozinha
-    this.cozinhaGateway.notificarNovoPedido(pedidoCriado);
-    
-    return pedidoCriado;
+    const pedido = new Pedido(
+      id,
+      StatusPedido.RASCUNHO,
+      0,
+      dados.mesaId,
+      dados.garcomId,
+      new Date(),
+    );
+    return this.pedidoRepository.criar(pedido, operador);
   }
 }

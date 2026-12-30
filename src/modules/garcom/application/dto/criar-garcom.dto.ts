@@ -1,19 +1,34 @@
-import { IsEmail, IsNotEmpty, IsString, IsUUID, MinLength } from 'class-validator';
+import { PartialType } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import {
+  IsEmail,
+  IsString,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
+import { IsIdRecurso } from '../../../../common/decorators/id-recurso.decorator';
 
-export class CriarGarcomDto {
+class DadosGarcomDto {
   @IsString()
-  @IsNotEmpty()
+  @Matches(/\S/)
+  @MaxLength(255)
   nome: string;
 
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
-  @IsNotEmpty()
+  @MaxLength(255)
   email: string;
-
-  @IsString()
-  @MinLength(6)
-  senha: string;
-
-  @IsUUID()
-  @IsNotEmpty()
-  restauranteId: string;
 }
+
+export class CriarGarcomDto extends DadosGarcomDto {
+  @ValidateIf((_, valor) => valor !== undefined)
+  @IsIdRecurso()
+  restauranteId?: string;
+}
+
+export class AtualizarGarcomDto extends PartialType(DadosGarcomDto, {
+  skipNullProperties: false,
+}) {}

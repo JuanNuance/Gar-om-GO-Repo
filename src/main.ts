@@ -8,24 +8,29 @@ async function bootstrap() {
 
   app.enableCors();
 
-  app.useGlobalPipes(new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    transform: true,
-  }));
-  
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+
   const config = new DocumentBuilder()
     .setTitle('GarcomGO')
     .setDescription('Depois eu escolho')
     .setVersion('1,0')
-    .addTag("garcom")
+    .addTag('garcom')
     .build();
-  const documentFactory= ()=> SwaggerModule.createDocument(app, config);
+  const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, documentFactory);
 
   await app.listen(3000);
 }
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Falha ao iniciar a API', error);
+  process.exit(1);
+});
 
 //entities:[__dirname + '/**/entity{.ts, .js}'];
 //synchronize:true, // <= nao pode usar em prod, em prod tem que usar migrations
