@@ -29,7 +29,7 @@ Após a migração, o stream SSE exige JWT com restaurante, papel e expiração.
 
 ## Especificações a implementar
 
-- [ ] **AUTH-01/P0 — configuração obrigatória:** segredo forte externo, sem fallback; política explícita de assinatura/expiração e rotação. Aceite: ausência/placeholder de segredo impede inicialização sem expor seu conteúdo.
+- [x] **AUTH-01/P0 — configuração obrigatória:** segredo forte externo, sem fallback; política explícita de assinatura/expiração e rotação. Aceite: ausência/placeholder de segredo impede inicialização sem expor seu conteúdo.
 - [ ] **AUTH-02/P1 — todos os operadores:** definir identidade unificada ou adaptadores por perfil, credenciais persistidas e provisionamento autorizado de ADMIN/GARCOM/COZINHEIRO. Aceite: cada perfil cadastrado autentica e recebe permissões previstas; papel nunca é escolhido livremente no login.
 - [ ] **AUTH-03/P0 — contexto autenticado:** tipar claims e usuário, validar restaurante e papel, aplicar escopo nos casos de uso/repositórios. Aceite: token expirado/inválido retorna 401; papel insuficiente 403; recursos fora do tenant seguem política de 403/404 consistente.
 - [ ] **AUTH-04/P1 — proteção de login:** limitar tentativas com política configurável e logs sem senha/token; definir normalização de e-mail. Aceite: excesso gera 429 sem revelar existência da conta.
@@ -39,3 +39,5 @@ Após a migração, o stream SSE exige JWT com restaurante, papel e expiração.
 ## Testes necessários
 
 Login correto/incorreto/ausente, hash inválido, segredo ausente, expiração, cada papel, conta inativa, isolamento de tenant e handshake de socket. Não existe cobertura destes casos no repositório atual.
+
+JWT usa HS256 e validade de um dia. Gere um segredo aleatório com `openssl rand -hex 32`. Para rotacionar, substitua JWT_SECRET em todas as instâncias e reinicie de forma coordenada. Tokens emitidos pela chave antiga exigirão novo login.
