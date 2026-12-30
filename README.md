@@ -26,7 +26,7 @@ npm ci
 cp .env.example .env
 ```
 
-Preencha `DIRECT_URL` com a conexão local, mantenha `DATABASE_URL` conforme o modelo e substitua `JWT_SECRET` por um valor próprio de desenvolvimento. Não versione o `.env`. O serviço de banco usa `DIRECT_URL` e cria tabelas ao iniciar.
+Configure `DIRECT_URL` com a URL PostgreSQL e gere `JWT_SECRET` com `openssl rand -hex 32`. A porta padrão é 3000. Defina `PORT` para alterá-la e `CORS_ORIGINS` com as origens HTTP(S) dos frontends separadas por vírgula. O valor vazio permite o uso na mesma origem. Não versione o `.env`. O serviço de banco usa `DIRECT_URL` e cria tabelas ao iniciar.
 
 ```bash
 npm run start:dev
