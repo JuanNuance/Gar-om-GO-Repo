@@ -1,3 +1,4 @@
+import { segredoJwt } from './infrastructure/segredo-jwt';
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -20,8 +21,8 @@ import { BcryptHashService } from '../../common/infrastructure/security/bcrypt-h
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.getOrThrow<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '1d' },
+        secret: segredoJwt(configService.getOrThrow<string>('JWT_SECRET')),
+        signOptions: { expiresIn: '1d', algorithm: 'HS256' },
       }),
     }),
   ],
