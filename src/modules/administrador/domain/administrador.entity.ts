@@ -1,4 +1,5 @@
-export type Papel = 'ADMIN' | 'GARCOM' | 'COZINHEIRO';
+import type { Papel } from '../../../common/interfaces/sessao';
+export type { Papel } from '../../../common/interfaces/sessao';
 
 export class Administrador {
   constructor(

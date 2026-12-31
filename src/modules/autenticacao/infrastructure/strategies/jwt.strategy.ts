@@ -1,3 +1,7 @@
+import {
+  papelReconhecido,
+  type UsuarioAutenticado,
+} from '../../../../common/interfaces/sessao';
 import { segredoJwt } from '../segredo-jwt';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
@@ -15,16 +19,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: Record<string, unknown>) {
+  validate(payload: Record<string, unknown>): UsuarioAutenticado {
     if (
       !payload ||
       typeof payload.restauranteId !== 'string' ||
-      !payload.restauranteId ||
+      !payload.restauranteId.trim() ||
       typeof payload.exp !== 'number' ||
       !Number.isFinite(payload.exp) ||
       typeof payload.sub !== 'string' ||
+      !payload.sub.trim() ||
       typeof payload.email !== 'string' ||
-      typeof payload.role !== 'string'
+      !payload.email.trim() ||
+      !papelReconhecido(payload.role)
     )
       throw new UnauthorizedException();
     return {

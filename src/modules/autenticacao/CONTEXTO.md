@@ -31,7 +31,7 @@ Após a migração, o stream SSE exige JWT com restaurante, papel e expiração.
 
 - [x] **AUTH-01/P0 — configuração obrigatória:** segredo forte externo, sem fallback; política explícita de assinatura/expiração e rotação. Aceite: ausência/placeholder de segredo impede inicialização sem expor seu conteúdo.
 - [ ] **AUTH-02/P1 — todos os operadores:** definir identidade unificada ou adaptadores por perfil, credenciais persistidas e provisionamento autorizado de ADMIN/GARCOM/COZINHEIRO. Aceite: cada perfil cadastrado autentica e recebe permissões previstas; papel nunca é escolhido livremente no login.
-- [ ] **AUTH-03/P0 — contexto autenticado:** tipar claims e usuário, validar restaurante e papel, aplicar escopo nos casos de uso/repositórios. Aceite: token expirado/inválido retorna 401; papel insuficiente 403; recursos fora do tenant seguem política de 403/404 consistente.
+- [x] **AUTH-03/P0 — contexto autenticado:** tipar claims e usuário, validar restaurante e papel, aplicar escopo nos casos de uso/repositórios. Aceite: token expirado/inválido retorna 401; papel insuficiente 403; recursos fora do tenant seguem política de 403/404 consistente.
 - [ ] **AUTH-04/P1 — proteção de login:** limitar tentativas com política configurável e logs sem senha/token; definir normalização de e-mail. Aceite: excesso gera 429 sem revelar existência da conta.
 - [ ] **AUTH-05/P2 — sessão:** definir necessidade de refresh/logout/revogação e efeito da desativação/mudança de papel; implementar somente o contrato escolhido. Aceite: comportamento testado para tokens antigos e usuário inativo.
 - [ ] **AUTH-06/P1 — autenticação de sockets:** fornecer verificação compartilhada ao handshake Socket.IO, validando identidade e sala de restaurante no servidor. Aceite: socket anônimo/expirado é rejeitado e cliente não escolhe tenant de outro restaurante.
@@ -41,3 +41,5 @@ Após a migração, o stream SSE exige JWT com restaurante, papel e expiração.
 Login correto/incorreto/ausente, hash inválido, segredo ausente, expiração, cada papel, conta inativa, isolamento de tenant e handshake de socket. Não existe cobertura destes casos no repositório atual.
 
 JWT usa HS256 e validade de um dia. Gere um segredo aleatório com `openssl rand -hex 32`. Para rotacionar, substitua JWT_SECRET em todas as instâncias e reinicie de forma coordenada. Tokens emitidos pela chave antiga exigirão novo login.
+
+A emissão usa ClaimsOperador. Após validar assinatura e expiração, Passport só cria a sessão para um papel conhecido e com sujeito, restaurante e e-mail preenchidos.
