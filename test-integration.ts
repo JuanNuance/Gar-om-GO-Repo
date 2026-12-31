@@ -63,7 +63,7 @@ async function bootstrap() {
     console.log('7. Testando criação de Pedido...');
     const pedidoId = 'pedido-123';
     const pedido = new Pedido(pedidoId, StatusPedido.RASCUNHO, 0, mesaId, garcomId, new Date());
-    const salao = { usuarioId: garcomId, restauranteId, role: 'GARCOM' };
+    const salao = { usuarioId: garcomId, restauranteId, role: 'GARCOM' } as const;
     await pedidoRepo.criar(pedido, salao);
 
     console.log('8. Testando adição de Item ao Pedido...');

@@ -1,11 +1,11 @@
+import type { UsuarioAutenticado } from '../../../common/interfaces/sessao';
 import { Injectable, MessageEvent } from '@nestjs/common';
 import { filter, map, Subject, takeUntil, timer } from 'rxjs';
 
-export interface Operador {
-  restauranteId: string;
-  role: string;
-  exp: number;
-}
+export type Operador = Pick<
+  UsuarioAutenticado,
+  'exp' | 'role' | 'restauranteId'
+>;
 
 type TipoEvento = 'novoPedido' | 'statusPedidoAlterado';
 

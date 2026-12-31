@@ -1,3 +1,4 @@
+import type { Papel, UsuarioAutenticado } from '../interfaces/sessao';
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { CHAVE_CARGOS } from '../decorators/cargos.decorator';
@@ -7,7 +8,7 @@ export class CargosGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const cargosNecessarios = this.reflector.getAllAndOverride<string[]>(
+    const cargosNecessarios = this.reflector.getAllAndOverride<Papel[]>(
       CHAVE_CARGOS,
       [context.getHandler(), context.getClass()],
     );
@@ -16,7 +17,7 @@ export class CargosGuard implements CanActivate {
     }
     const { user } = context
       .switchToHttp()
-      .getRequest<{ user?: { role: string } }>();
+      .getRequest<{ user?: UsuarioAutenticado }>();
 
     return !!user && cargosNecessarios.includes(user.role);
   }

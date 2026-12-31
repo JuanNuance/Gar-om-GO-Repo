@@ -1,3 +1,4 @@
+import type { Papel } from '../../../common/interfaces/sessao';
 import { EventosRestauranteService } from './eventos-restaurante.service';
 
 describe('Eventos SSE por restaurante', () => {
@@ -6,7 +7,7 @@ describe('Eventos SSE por restaurante', () => {
     try {
       const eventos = new EventosRestauranteService();
       const exp = Math.floor(Date.now() / 1000) + 2;
-      const observar = (restauranteId: string, role: string) => {
+      const observar = (restauranteId: string, role: Papel) => {
         const next = jest.fn();
         const complete = jest.fn();
         eventos

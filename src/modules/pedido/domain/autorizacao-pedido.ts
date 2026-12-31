@@ -1,11 +1,11 @@
+import type { UsuarioAutenticado } from '../../../common/interfaces/sessao';
 import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { StatusPedido } from './pedido.entity';
 
-export interface OperadorPedido {
-  restauranteId: string;
-  usuarioId: string;
-  role: string;
-}
+export type OperadorPedido = Pick<
+  UsuarioAutenticado,
+  'usuarioId' | 'role' | 'restauranteId'
+>;
 
 export function exigirAutorOuAdmin(operador: OperadorPedido, garcomId: string) {
   if (operador.role === 'ADMIN') return;
