@@ -1,3 +1,4 @@
+import { LimiteLoginGuard } from './infrastructure/limite-login.guard';
 import { segredoJwt } from './infrastructure/segredo-jwt';
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
@@ -28,6 +29,7 @@ import { BcryptHashService } from '../../common/infrastructure/security/bcrypt-h
   ],
   controllers: [AutenticacaoController],
   providers: [
+    LimiteLoginGuard,
     LoginUseCase,
     CadastroUseCase,
     JwtStrategy,

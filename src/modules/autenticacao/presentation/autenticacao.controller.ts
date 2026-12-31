@@ -1,3 +1,4 @@
+import { LimiteLoginGuard } from '../infrastructure/limite-login.guard';
 import {
   Body,
   Controller,
@@ -28,6 +29,7 @@ export class AutenticacaoController {
     private readonly cadastro: CadastroUseCase,
   ) {}
 
+  @UseGuards(LimiteLoginGuard)
   @Post('login')
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto) {
