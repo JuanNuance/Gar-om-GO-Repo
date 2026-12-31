@@ -4,9 +4,13 @@ import { StatusPedido } from './pedido.entity';
 
 const { RASCUNHO, PENDENTE, PREPARANDO, ENTREGUE, FINALIZADO, CANCELADO } =
   StatusPedido;
-const salao = { restauranteId: 'A', usuarioId: 'autor', role: 'GARCOM' };
-const cozinha = { ...salao, role: 'COZINHEIRO' };
-const admin = { ...salao, role: 'ADMIN' };
+const salao = {
+  restauranteId: 'A',
+  usuarioId: 'autor',
+  role: 'GARCOM',
+} as const;
+const cozinha = { ...salao, role: 'COZINHEIRO' } as const;
+const admin = { ...salao, role: 'ADMIN' } as const;
 const colega = { ...salao, usuarioId: 'outro' };
 
 describe('Transições do pedido', () => {

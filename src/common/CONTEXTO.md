@@ -27,10 +27,12 @@ Após a migração, o stream SSE exige JWT com restaurante, papel e expiração.
 - [ ] **COM-02/P2 — banco compartilhado:** criar DatabaseModule que exporte um único DatabaseService e seja importado pelos consumidores. Aceite: resolução do AppModule produz um pool compartilhado e encerra-o uma vez.
 - [ ] **COM-03/P1 — migrations:** substituir DDL de startup por migrations versionadas com estratégia de aplicação/rollback e usuário de runtime sem DDL. Aceite: banco vazio e schema anterior chegam à mesma versão; falha não deixa alteração parcial.
 - [ ] **COM-04/P1 — integridade:** adicionar CHECKs e restrições de domínio após avaliar dados legados; exigir tenant de usuário operacional; garantir vínculos de restaurante no domínio e, quando viável, no schema. Aceite: quantidade negativa e vínculo cruzado são rejeitados mesmo fora do controller.
-- [ ] **COM-05/P1 — autorização:** unificar decorator/guard, enum de papéis e usuário autenticado tipado; comparar papel por igualdade ou conjunto validado. Aceite: ausência de identidade, papel incorreto e recurso de outro restaurante não passam nas rotas protegidas.
+- [x] **COM-05/P1 — autorização:** unificar decorator/guard, enum de papéis e usuário autenticado tipado; comparar papel por igualdade ou conjunto validado. Aceite: ausência de identidade, papel incorreto e recurso de outro restaurante não passam nas rotas protegidas.
 - [ ] **COM-06/P1 — mapeamento:** definir tipos de linhas SQL e mappers explícitos de snake_case; política única para dinheiro (centavos inteiros ou decimal exato). Aceite: round-trip preserva relações, total e data; JSON financeiro tem formato documentado.
 - [ ] **COM-07/P2 — erros e operação:** traduzir violações conhecidas do pg em erros HTTP de domínio, definir timeouts, limites, logs sem dados sensíveis e fechamento gracioso. Aceite: conflito retorna 409, ausência retorna 404 e falhas não expõem SQL/credenciais.
 
 ## Testes necessários
 
 Rollback e release em sucesso/falha; migrations em PostgreSQL descartável; constraints; instância compartilhada; gerador × todos os DTOs; comparação exata de papéis; serialização de NUMERIC; mappers com nomes reais do banco. Testes com doubles não substituem essas verificações de PostgreSQL.
+
+Cargos e CargosGuard definem a política única de papéis. Roles e RolesGuard são aliases compatíveis. A associação a um restaurante continua sendo verificada nas consultas e mutações dos módulos.

@@ -6,9 +6,13 @@ import { EnviarPedidoUseCase } from './enviar-pedido.use-case';
 import { AlterarStatusPedidoCozinhaUseCase } from './alterar-status-pedido-cozinha.use-case';
 import { EventosRestauranteService } from './eventos-restaurante.service';
 
-const salao = { restauranteId: 'A', usuarioId: 'autor', role: 'GARCOM' };
+const salao = {
+  restauranteId: 'A',
+  usuarioId: 'autor',
+  role: 'GARCOM',
+} as const;
 const outroGarcom = { ...salao, usuarioId: 'outro' };
-const cozinha = { ...salao, role: 'COZINHEIRO' };
+const cozinha = { ...salao, role: 'COZINHEIRO' } as const;
 const { RASCUNHO, PENDENTE, PREPARANDO } = StatusPedido;
 const linha = (dados: object) => ({ rowCount: 1, rows: [dados] });
 
