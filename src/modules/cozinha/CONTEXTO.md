@@ -9,3 +9,5 @@ tempoPreparo e tempoEspera são opcionais. Envie números JSON inteiros entre 0 
 GET /cozinha/eventos usa JWT bearer. A distribuição considera o restaurante e o papel do token. A desconexão libera a assinatura e o vencimento do JWT encerra o stream. O serviço emite statusPedidoAlterado após o commit de uma mudança de estado. Um ajuste apenas de tempo pode ser consultado na fila. Uma interrupção entre commit e notificação exige sincronização pela consulta HTTP. A operação com várias réplicas requer distribuição dos eventos entre processos.
 
 [Matriz de papéis e transições](../pedido/CONTEXTO.md) · [Perfis, eventos e reconexão](../../../README.md#consumir-os-eventos)
+
+A fila e o detalhe compartilham a projeção com JOIN e agregação por pedido. A migration 002 indexa as linhas por pedido e ID. O diagnóstico mede 1 e 100 pedidos e verifica que o plano não repete uma varredura integral de pedido_item por pedido.

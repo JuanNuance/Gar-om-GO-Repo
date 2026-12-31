@@ -10,17 +10,15 @@ export interface PedidoCozinha extends LinhaPedido {
   }[];
 }
 
-// Mesma projeção para a fila e para o evento que a atualiza.
 export const consultaPedidoCozinha = `
-  SELECT p.*, m.numero AS numero_mesa, linhas.itens
-  FROM pedido p
-  JOIN mesa m ON m.id = p.mesa_id
-  JOIN LATERAL (
-    SELECT jsonb_agg(jsonb_build_object(
+  SELECT p.*, m.numero AS numero_mesa,
+    jsonb_agg(jsonb_build_object(
       'itemId', i.id, 'nome', i.nome, 'quantidade', pi.quantidade,
       'precoUnitario', pi.preco_unitario
     ) ORDER BY pi.id) AS itens
-    FROM pedido_item pi JOIN item i ON i.id = pi.item_id
-    WHERE pi.pedido_id = p.id AND i.restaurante_id = m.restaurante_id
-  ) linhas ON linhas.itens IS NOT NULL
+  FROM pedido p
+  JOIN mesa m ON m.id = p.mesa_id
+  JOIN pedido_item pi ON pi.pedido_id = p.id
+  JOIN item i ON i.id = pi.item_id AND i.restaurante_id = m.restaurante_id
 `;
+export const agruparPedido = 'GROUP BY p.id, m.numero';

@@ -108,6 +108,7 @@ async function diagnostico() {
             'linhas removidas por loop:',
             no['Rows Removed by Filter'],
           );
+        if (no['Relation Name'] === 'pedido_item' && no['Node Type'] === 'Seq Scan') assert(no['Actual Loops'] <= 1, 'Varredura integral repetida por pedido');
         (no.Plans || []).forEach(resumir);
       }
       resumir(plano);

@@ -9,7 +9,11 @@ import {
 } from '../../pedido/domain/autorizacao-pedido';
 import { DatabaseService } from '../../../common/infrastructure/database/database.service';
 import type { EstadoPedido } from '../../pedido/infrastructure/repositories/linha-pedido';
-import { consultaPedidoCozinha, type PedidoCozinha } from './consulta-pedido';
+import {
+  agruparPedido,
+  consultaPedidoCozinha,
+  type PedidoCozinha,
+} from './consulta-pedido';
 import { EventosRestauranteService } from './eventos-restaurante.service';
 
 import { StatusPedido } from '../../pedido/domain/pedido.entity';
@@ -32,7 +36,7 @@ export class EnviarPedidoUseCase {
       if (!lock.rowCount) throw new NotFoundException('Pedido não encontrado');
       exigirAutorOuAdmin(operador, lock.rows[0].garcom_id);
       const detalhe = await client.query<PedidoCozinha>(
-        consultaPedidoCozinha + ' WHERE p.id=$1 AND m.restaurante_id=$2',
+        `${consultaPedidoCozinha} WHERE p.id=$1 AND m.restaurante_id=$2 ${agruparPedido}`,
         params,
       );
       if (!detalhe.rowCount)
