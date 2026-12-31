@@ -1,0 +1,17 @@
+name: garcom-diagnostico
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: garcom_diagnostico
+      POSTGRES_USER: garcom_teste
+      POSTGRES_PASSWORD: ${PG_TEST_PASSWORD:?Defina PG_TEST_PASSWORD}
+    ports:
+      - "127.0.0.1:${PG_TEST_PORT:-55432}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U garcom_teste -d garcom_diagnostico"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
