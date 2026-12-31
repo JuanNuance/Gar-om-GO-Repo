@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../common/infrastructure/database/database.service';
 
-import { consultaPedidoCozinha, type PedidoCozinha } from './consulta-pedido';
+import {
+  agruparPedido,
+  consultaPedidoCozinha,
+  type PedidoCozinha,
+} from './consulta-pedido';
 
 @Injectable()
 export class VisualizarPedidosCozinhaUseCase {
@@ -11,7 +15,7 @@ export class VisualizarPedidosCozinhaUseCase {
     const result = await this.databaseService.query<PedidoCozinha>(
       `${consultaPedidoCozinha}
        WHERE m.restaurante_id = $1 AND p.status IN ('PENDENTE', 'PREPARANDO')
-       ORDER BY p.created_at ASC`,
+       ${agruparPedido} ORDER BY p.created_at ASC, p.id`,
       [restauranteId],
     );
     return result.rows;
