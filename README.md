@@ -26,7 +26,7 @@ npm ci
 cp .env.example .env
 ```
 
-Configure `DIRECT_URL` com a URL PostgreSQL e gere `JWT_SECRET` com `openssl rand -hex 32`. A porta padrão é 3000. Defina `PORT` para alterá-la e `CORS_ORIGINS` com as origens HTTP(S) dos frontends separadas por vírgula. O valor vazio permite o uso na mesma origem. Não versione o `.env`. O serviço de banco usa `DIRECT_URL` e cria tabelas ao iniciar.
+Configure `DIRECT_URL` com a URL PostgreSQL e gere `JWT_SECRET` com `openssl rand -hex 32`. A porta padrão é 3000. Defina `PORT` para alterá-la e `CORS_ORIGINS` com as origens HTTP(S) dos frontends separadas por vírgula. O valor vazio permite o uso na mesma origem. Não versione o `.env`. Antes de iniciar as réplicas, execute `npm run db:migrate` com MIGRATION_URL apontando para a conexão de implantação (ou DIRECT_URL no desenvolvimento). Inclua scripts/ e migrations/ no pacote de implantação. O processo HTTP não executa DDL.
 
 ```bash
 npm run start:dev
